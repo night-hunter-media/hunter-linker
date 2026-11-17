@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="assets/hunter-linker-icon.svg" alt="Hunter Linker logo" width="96" height="96">
+<img src="assets/hunter-linker-mark.png" alt="Hunter Linker" width="160">
 
 # Hunter Linker
 
-**Links that open in the YouTube app — not a browser.**
+**Links should open where they belong.**
 
-Paste any YouTube video, Short, channel or playlist link and get a short link that jumps straight into the app, even from Instagram, TikTok and Facebook in-app browsers. If the app isn't installed, it falls back to the web.
+Turn ordinary URLs into smart links that open directly in their intended applications, with browser fallback when necessary.
 
 <br>
 
-![Static site](https://img.shields.io/badge/static-site-ff2e2e?style=for-the-badge)
+![Static site](https://img.shields.io/badge/static-site-0a0a0a?style=for-the-badge)
 ![Zero dependencies](https://img.shields.io/badge/dependencies-zero-0a0a0a?style=for-the-badge)
 ![Vercel](https://img.shields.io/badge/deploy-vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
@@ -20,9 +20,9 @@ Paste any YouTube video, Short, channel or playlist link and get a short link th
 
 ## Why
 
-Tap a normal YouTube link inside Instagram, TikTok or Facebook and you land in a stripped-down in-app browser: signed out, no subscriptions, no history. Phones only allow a jump into another app after a **real tap**, so those browsers block the usual redirect.
+Most URLs are just addresses. They do not tell a phone whether a destination belongs in an app, a browser, or the embedded browser inside another app. Tap a normal YouTube link inside Instagram, TikTok or Facebook and you can land in a stripped-down web view: signed out, no subscriptions, no history.
 
-Hunter Linker detects where it's running and picks the right strategy:
+Phones only allow a jump into another app after a **real tap**, so those browsers block the usual automatic redirect. Hunter Linker detects where it is running and picks the right strategy:
 
 | Where the link is opened | What happens |
 | --- | --- |
@@ -30,6 +30,12 @@ Hunter Linker detects where it's running and picks the right strategy:
 | In-app browser (Instagram, TikTok, Facebook, Snapchat, LinkedIn, …) | Shows a one-tap **Open in YouTube** button, because the OS requires a user gesture |
 | Desktop | Continues to youtube.com |
 | App not installed | Falls back to the web version |
+
+## Product scope
+
+YouTube is the supported source integration today. It is a priority, but it does not define the brand. Instagram, TikTok, Facebook and other names describe **where a Hunter Link is opened**, not source platforms whose links can be converted.
+
+The project is intentionally transparent about this boundary. We do not advertise unsupported integrations.
 
 ## Features
 
@@ -39,6 +45,7 @@ Hunter Linker detects where it's running and picks the right strategy:
 - **Recent links.** The last 6 links are kept in your browser only.
 - **Smart redirect page.** Platform-aware (Android intents, iOS URL scheme), with no Back-button loops and an "Open again" state when you return from the app.
 - **Private by design.** No backend, no accounts, no analytics. Links are generated in your browser.
+- **Light and dark themes.** Centralised design tokens, system-preference detection, and a persistent manual toggle.
 - **Zero dependencies.** Plain HTML, CSS and JS (the QR encoder is bundled locally) plus `vercel.json`.
 
 ## Link formats
@@ -81,24 +88,38 @@ npx serve .         # static preview of the landing page
 
 ```
 .
-├── index.html      # markup for the landing page and the redirect view
+├── index.html      # landing page and redirect/loading view
 ├── css/
-│   └── styles.css  # all styles
+│   └── styles.css  # design tokens, components and responsive layout
 ├── js/
-│   ├── theme.js    # early route/theme flag, runs before first paint
+│   ├── theme.js    # route flag + theme choice before first paint
 │   ├── qrcode.js   # bundled QR encoder
-│   └── main.js     # link parsing, generator, redirect logic
+│   └── main.js     # link parsing, generator, redirect logic, theme toggle
 ├── vercel.json     # rewrites and headers
 └── assets/
-    ├── hunter-linker-mark.svg   # logo mark
-    ├── hunter-linker-icon.svg   # favicon / app icon
-    └── hunter-linker-logo.svg   # mark + wordmark
+    ├── hunter-linker-mark.png     # symbol (header, redirect view, favicon)
+    └── hunter-linker-wordmark.png # full wordmark (footer only)
 ```
+
+## Design system
+
+The identity is monochrome, typographic and intentionally restrained.
+
+| Token (light) | Value | Token (dark) | Value |
+| --- | --- | --- | --- |
+| Background | `#FFFFFF` | Background | `#080808` |
+| Secondary surface | `#F5F5F5` | Secondary surface | `#141414` |
+| Primary text | `#080808` | Primary text | `#FFFFFF` |
+| Secondary text | `#666666` | Secondary text | `#A3A3A3` |
+| Borders | `#E5E5E5` | Borders | `#303030` |
+| Primary button | black / white | Primary button | white / black |
+
+Platform icons render in the interface's current text colour, so the page stays monochrome throughout.
 
 ## How it works
 
 1. `vercel.json` sends every request to `index.html`.
-2. A tiny script (`js/theme.js`) runs before first paint and checks the path. `/yt/…`, `/yts/…`, `/ytp/…` and `/ytc/…` show the **redirect view**. Everything else shows the **landing page**.
+2. A tiny script (`js/theme.js`) runs before first paint, checks the path and sets the colour theme. `/yt/…`, `/yts/…`, `/ytp/…` and `/ytc/…` show the **redirect view**. Everything else shows the **landing page**.
 3. The redirect view detects the platform from the user agent, then builds:
    - **iOS:** `youtube://www.youtube.com/<path>`
    - **Android:** an `intent://` URL with a `browser_fallback_url`
@@ -109,7 +130,7 @@ npx serve .         # static preview of the landing page
 
 - Thumbnails and titles load directly from YouTube (`i.ytimg.com` and the oEmbed endpoint). If they're blocked, the preview simply doesn't show.
 - App hand-off behaves a little differently between OS versions and in-app browsers. Test on a real device before sharing links widely.
-- Hunter Linker is not affiliated with YouTube or Google.
+- Hunter Linker is not affiliated with YouTube, Google, Instagram, TikTok, or Meta.
 
 ---
 

@@ -179,6 +179,50 @@
 
   var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  function initThemeToggle() {
+    var toggle = $("themeToggle");
+    if (!toggle) return;
+
+    var meta = document.querySelector('meta[name="theme-color"]');
+    var storageKey = "hunterlinker:theme:v1";
+
+    function readStoredTheme() {
+      try { return localStorage.getItem(storageKey); } catch (e) { return null; }
+    }
+
+    function syncToggle() {
+      var theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      var next = theme === "dark" ? "light" : "dark";
+      toggle.setAttribute("aria-label", "Switch to " + next + " theme");
+      toggle.setAttribute("title", "Switch to " + next + " theme");
+      if (meta) meta.setAttribute("content", theme === "light" ? "#ffffff" : "#080808");
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      syncToggle();
+    }
+
+    toggle.addEventListener("click", function () {
+      var theme = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+      applyTheme(theme);
+      try { localStorage.setItem(storageKey, theme); } catch (e) {}
+    });
+
+    // Follow the system preference only until the visitor makes a choice.
+    if (window.matchMedia) {
+      var mq = matchMedia("(prefers-color-scheme: light)");
+      var onSystemTheme = function (e) {
+        if (readStoredTheme()) return;
+        applyTheme(e.matches ? "light" : "dark");
+      };
+      if (mq.addEventListener) mq.addEventListener("change", onSystemTheme);
+      else if (mq.addListener) mq.addListener(onSystemTheme);
+    }
+
+    syncToggle();
+  }
+
   // =====================================================================
   //  Redirect mode
   // =====================================================================
@@ -328,11 +372,26 @@
   // =====================================================================
   function initLanding() {
     $("year").textContent = new Date().getFullYear();
+    initThemeToggle();
 
-    // ---- nav shadow, reveal-on-scroll, pointer glow ----
+    // ---- nav shadow, reveal-on-scroll ----
     var nav = $("nav");
     var onScroll = function () { nav.classList.toggle("scrolled", window.scrollY > 8); };
     onScroll(); window.addEventListener("scroll", onScroll, { passive: true });
+
+    // ---- compact navigation menu (small screens) ----
+    var navMenu = $("navMenu");
+    if (navMenu) {
+      navMenu.querySelectorAll("a").forEach(function (a) {
+        a.addEventListener("click", function () { navMenu.removeAttribute("open"); });
+      });
+      document.addEventListener("click", function (e) {
+        if (navMenu.open && !navMenu.contains(e.target)) navMenu.removeAttribute("open");
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && navMenu.open) navMenu.removeAttribute("open");
+      });
+    }
 
     var revealEls = document.querySelectorAll(".reveal");
     if ("IntersectionObserver" in window) {
@@ -342,16 +401,6 @@
       revealEls.forEach(function (el) { io.observe(el); });
     } else {
       revealEls.forEach(function (el) { el.classList.add("in"); });
-    }
-
-    if (!reduceMotion && window.matchMedia && matchMedia("(pointer: fine)").matches) {
-      var glow = document.documentElement, raf = 0, gx = 0, gy = 0;
-      window.addEventListener("pointermove", function (e) {
-        gx = e.clientX; gy = e.clientY;
-        if (!raf) raf = requestAnimationFrame(function () {
-          glow.style.setProperty("--mx", gx + "px"); glow.style.setProperty("--my", gy + "px"); raf = 0;
-        });
-      }, { passive: true });
     }
 
     // ---- phone demo ----
@@ -478,8 +527,8 @@
       });
     });
 
-    // rotating placeholder while idle
-    var holders = ["https://youtube.com/watch?v=…", "https://youtu.be/…", "https://youtube.com/shorts/…", "@channelhandle", "https://youtube.com/playlist?list=…"], hi = 0;
+    // rotating placeholder while idle — generic URL language, no platform-specific examples
+    var holders = ["Paste a URL…", "Paste a link…", "Paste a full or share link…", "Paste any supported URL…"], hi = 0;
     setInterval(function () {
       if (document.activeElement === input || input.value || document.hidden) return;
       hi = (hi + 1) % holders.length; input.placeholder = holders[hi];

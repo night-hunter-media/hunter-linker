@@ -3,242 +3,648 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hunter Linker — Links that open in the YouTube app</title>
-<meta name="description" content="Turn any YouTube video, Shorts, channel or playlist link into a link that opens straight in the YouTube app — even from Instagram, TikTok and Facebook in-app browsers.">
+<title>Hunter Linker — Links should open where they belong</title>
+<meta name="description" content="Hunter Linker turns ordinary URLs into smart links that open directly in their intended applications, with browser fallback when necessary. Private, transparent and free to use.">
 <meta name="robots" content="index,follow">
-<meta name="theme-color" content="#070707">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#080808" id="themeColor">
+<meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Hunter Linker — Links that open in the YouTube app">
-<meta property="og:description" content="Paste a YouTube link, get a link that opens in the app. Free, no sign-up.">
-<meta name="twitter:card" content="summary">
-<link rel="icon" type="image/svg+xml" href="/assets/hunter-linker-icon.svg">
+<meta property="og:title" content="Hunter Linker — Links should open where they belong">
+<meta property="og:description" content="A small, transparent utility for the handoff between the web and the apps you already use.">
+<meta property="og:image" content="/assets/hunter-linker-mark.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hunter Linker — Links should open where they belong">
+<meta name="twitter:description" content="Smart links with app handoff and browser fallback. No account, no tracking.">
+<link rel="icon" type="image/png" sizes="1024x1024" href="/assets/hunter-linker-mark.png">
+<link rel="apple-touch-icon" sizes="1024x1024" href="/assets/hunter-linker-mark.png">
 <script src="/js/theme.js"></script>
 <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="yt" viewBox="0 0 68 48">
-    <path d="M66.5 7.5c-.8-2.9-2.9-5.1-5.8-5.9C55.6 0 34 0 34 0S12.4 0 7.3 1.6C4.4 2.4 2.3 4.6 1.5 7.5 0 13 0 24 0 24s0 11 1.5 16.5c.8 2.9 2.9 5.1 5.8 5.9C12.4 48 34 48 34 48s21.6 0 26.7-1.6c2.9-.8 5-3 5.8-5.9C68 35 68 24 68 24s0-11-1.5-16.5z" fill="#e60000"/>
-    <path d="M27 34.5V13.5L45 24 27 34.5z" fill="#fff"/>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="yt" viewBox="0 0 24 24">
+    <path fill="currentColor" fill-rule="evenodd" d="M5.6 4.4h12.8c2.3 0 4.2 1.9 4.2 4.2v6.8c0 2.3-1.9 4.2-4.2 4.2H5.6c-2.3 0-4.2-1.9-4.2-4.2V8.6c0-2.3 1.9-4.2 4.2-4.2zM10 8.7l5.5 3.3L10 15.3z"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24">
+    <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-external" viewBox="0 0 24 24">
+    <path d="M14 4h6v6M20 4l-9 9M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24">
+    <rect x="8.5" y="8.5" width="11" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M5.5 15.5h-1a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-share" viewBox="0 0 24 24">
+    <path d="M12 3v12M8 7l4-4 4 4M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24">
+    <rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h.01M17.5 17.5h.01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24">
+    <path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24">
+    <rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M11 18h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24">
+    <rect x="2.5" y="3.5" width="19" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M8 21h8M12 16.5V21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24">
+    <path d="M12 2.5l8 3v6.2c0 4.8-3.4 8.6-8 10.3-4.6-1.7-8-5.5-8-10.3V5.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M8.8 12l2.2 2.2 4.2-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M3.5 12h17M12 3c2.5 2.5 3.7 5.6 3.7 9S14.5 18.5 12 21c-2.5-2.5-3.7-5.6-3.7-9S9.5 5.5 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  </symbol>
+  <symbol id="i-link" viewBox="0 0 24 24">
+    <path d="M9.5 14.5l5-5M7.8 17.8l-1.6 1.6a3.5 3.5 0 0 1-5-5l3.6-3.6a3.5 3.5 0 0 1 5 0M16.2 6.2l1.6-1.6a3.5 3.5 0 0 1 5 5l-3.6 3.6a3.5 3.5 0 0 1-5 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24">
+    <path d="M20 14.3A8.5 8.5 0 0 1 9.7 4a8.5 8.5 0 1 0 10.3 10.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="p-youtube" viewBox="0 0 24 24">
+    <path fill="currentColor" fill-rule="evenodd" d="M5.6 4.4h12.8c2.3 0 4.2 1.9 4.2 4.2v6.8c0 2.3-1.9 4.2-4.2 4.2H5.6c-2.3 0-4.2-1.9-4.2-4.2V8.6c0-2.3 1.9-4.2 4.2-4.2zM10 8.7l5.5 3.3L10 15.3z"/>
+  </symbol>
+  <symbol id="p-instagram" viewBox="0 0 24 24">
+    <rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/>
+  </symbol>
+  <symbol id="p-tiktok" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M12.6 0h3.9c.1 1.5.6 3 1.7 4.2 1.1 1.1 2.7 1.6 4.2 1.8v4c-1.4 0-2.9-.4-4.2-1V15c-.1 1.4-.5 2.8-1.4 3.9a7 7 0 0 1-13.4-2.2 7 7 0 0 1 8.7-6.7v4.1a3 3 0 1 0 2.2 2.9c.1-1.8.1-3.6.1-5.4V0z"/>
+  </symbol>
+  <symbol id="p-facebook" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M24 12.1C24 5.4 18.6 0 12 0S0 5.4 0 12.1C0 18.1 4.4 23.1 10.1 24v-8.4H7.1v-3.5h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-1.9.9-1.9 1.8v2.3h3.3l-.5 3.5h-2.8V24C19.6 23.1 24 18.1 24 12.1z"/>
+  </symbol>
+  <symbol id="p-x" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M18.9 1.2h3.7l-8 9.2 9.4 12.4h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L0 1.2h7.6l5.2 6.9zm-1.3 19.4h2L6.5 3.3h-2z"/>
+  </symbol>
+  <symbol id="p-linkedin" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M20.4 20.5h-3.5v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.5v6.3zM5.3 7.4a2.1 2.1 0 1 1 0-4.1 2.1 2.1 0 0 1 0 4.1zm1.8 13.1H3.6V9h3.5v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6C0 23.2.8 24 1.8 24h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"/>
+  </symbol>
+  <symbol id="p-pinterest" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M12 0C5.4 0 0 5.4 0 12c0 5.1 3.2 9.4 7.6 11.2-.1-.9-.2-2.4 0-3.4.2-.9 1.4-6 1.4-6s-.4-.7-.4-1.8c0-1.7 1-2.9 2.2-2.9 1 0 1.5.8 1.5 1.7 0 1-.7 2.6-1 4-.3 1.2.6 2.2 1.8 2.2 2.1 0 3.8-2.2 3.8-5.5 0-2.9-2.1-4.9-5-4.9-3.4 0-5.4 2.6-5.4 5.2 0 1 .4 2.1.9 2.7.1.1.1.2.1.3-.1.4-.3 1.2-.3 1.4-.1.2-.2.3-.4.2-1.5-.7-2.4-2.9-2.4-4.6 0-3.8 2.7-7.3 7.9-7.3 4.2 0 7.4 3 7.4 6.9 0 4.1-2.6 7.5-6.2 7.5-1.2 0-2.4-.6-2.8-1.4l-.7 2.8c-.3 1-1 2.4-1.5 3.1 1.1.3 2.3.5 3.6.5 6.6 0 12-5.4 12-12S18.6 0 12 0z"/>
+  </symbol>
+  <symbol id="p-snapchat" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M12 2c3 0 5 2.2 5 5.2 0 1.5-.2 2.6-.5 3.5.9.5 1.6-.4 2.1.1.5.5-.4 1.3-.9 1.7.6.2 1.4.4 1.3.9-.1.5-1.2.8-1.8.9-.1.5-.2 1.1-.9 1.1-.5 0-1.1-.2-1.6-.2-.8 0-1.1 1.7-2.6 1.7-.4 0-.8-.1-1-.1s-.6.1-1 .1c-1.5 0-1.8-1.7-2.6-1.7-.5 0-1.1.2-1.6.2-.7 0-.8-.6-.9-1.1-.6-.1-1.7-.4-1.8-.9-.1-.5.7-.7 1.3-.9-.5-.4-1.4-1.2-.9-1.7.5-.5 1.2.4 2.1-.1-.3-.9-.5-2-.5-3.5C7 4.2 9 2 12 2z"/>
+  </symbol>
+  <symbol id="p-messenger" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M12 2C6.5 2 2 6.1 2 11.2c0 2.9 1.4 5.5 3.7 7.2V22l3.4-1.9c.9.2 1.9.4 2.9.4 5.5 0 10-4.1 10-9.2S17.5 2 12 2zm1 12.4l-2.6-2.8-5 2.8 5.5-5.8 2.7 2.8 4.9-2.8z"/>
   </symbol>
 </svg>
-
-<div class="bg" aria-hidden="true"><div class="glow" id="glow"></div></div>
 
 <!-- =====================================================  LANDING  ===== -->
 <div id="landing">
   <header class="nav" id="nav">
     <div class="wrap nav-in">
-      <a class="brand" href="/" aria-label="Hunter Linker home"><img src="/assets/hunter-linker-mark.svg" alt="" width="30" height="30"><span>Hunter Linker</span></a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#how">How it works</a>
-        <a href="#formats">Formats</a>
-        <a href="#faq">FAQ</a>
-        <a class="ghost" href="#tool" id="navCta">Create a link</a>
-      </nav>
+      <a class="brand" href="/" aria-label="Hunter Linker home">
+        <span class="brand-mark"><img src="/assets/hunter-linker-mark.png" alt="Hunter Linker" width="52" height="52" decoding="async"></span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#why">Why</a>
+          <a href="#how">How it works</a>
+          <a href="#platforms">Platforms</a>
+          <a href="#formats">Formats</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div class="nav-actions">
+          <details class="nav-menu" id="navMenu">
+            <summary aria-label="Open navigation menu" title="Menu"><span class="menu-bars" aria-hidden="true"><i></i><i></i></span></summary>
+            <nav class="nav-menu-panel" aria-label="Mobile">
+              <a href="#why">Why</a>
+              <a href="#how">How it works</a>
+              <a href="#platforms">Platforms</a>
+              <a href="#formats">Formats</a>
+              <a href="#devices">Devices</a>
+              <a href="#privacy">Privacy</a>
+              <a href="#faq">FAQ</a>
+              <a class="menu-cta" href="#tool">Create a link</a>
+            </nav>
+          </details>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme" title="Switch theme">
+            <svg class="theme-icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+            <svg class="theme-icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+          </button>
+          <a class="btn btn-sm" href="#tool" id="navCta">Create a link</a>
+        </div>
+      </div>
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="hero">
-      <div>
-        <span class="pill"><i class="dot"></i> Free · No sign-up · Works from Instagram, TikTok &amp; Facebook</span>
-        <h1>Links that open in the <span class="grad">YouTube&nbsp;app</span>, not a&nbsp;browser.</h1>
-        <p class="lead">Paste any YouTube video, Short, channel or playlist link. Get a Hunter Link that jumps straight into the app — and falls back to the web if it can't.</p>
-
-        <div class="tool" id="tool">
-          <label for="sourceInput" class="sr">YouTube link</label>
-          <div class="input-row">
-            <input type="text" class="field" id="sourceInput" placeholder="https://youtube.com/watch?v=…" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="errorMsg">
-            <button class="ghost" id="pasteBtn" type="button" hidden aria-label="Paste from clipboard">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg><span class="lbl">Paste</span>
-            </button>
-          </div>
-
-          <div class="meta-row">
-            <span class="chip" id="detect" hidden></span>
-            <div class="examples" id="examples">
-              <span>Try:</span>
-              <button type="button" data-ex="https://www.youtube.com/watch?v=jNQXAC9IVRw&t=5">Video</button>
-              <button type="button" data-ex="https://www.youtube.com/shorts/UF8uR6Z6KLc">Shorts</button>
-              <button type="button" data-ex="https://www.youtube.com/@YouTube">Channel</button>
-              <button type="button" data-ex="https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI">Playlist</button>
-            </div>
-          </div>
-
-          <div class="opts" id="opts" hidden>
-            <label for="startInput">Start at</label>
-            <input type="text" id="startInput" placeholder="0:00" inputmode="numeric" autocomplete="off" aria-label="Start time, for example 1:30">
-            <span id="startHint"></span>
-          </div>
-
-          <p class="error" id="errorMsg" role="alert" hidden></p>
-
-          <button class="btn block" id="generateBtn" type="button">Generate link</button>
-
-          <div class="result" id="resultView" hidden>
-            <div class="preview">
-              <div class="thumb" id="pvThumb">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-              </div>
-              <div class="pv-text">
-                <p class="pv-title" id="pvTitle"></p>
-                <p class="pv-sub" id="pvSub"></p>
-              </div>
-            </div>
-
-            <div class="result-box">
-              <input type="text" id="resultInput" readonly aria-label="Your Hunter Link" onfocus="this.select()">
-              <button class="copy-btn" id="copyBtn" type="button">Copy</button>
-            </div>
-
-            <div class="actions">
-              <button class="ghost" id="shareBtn" type="button">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>Share</button>
-              <a class="ghost" id="testLink" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>Test it</a>
-              <button class="ghost" id="qrBtn" type="button" aria-expanded="false" aria-controls="qrPanel">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M20 20h.01M17 20v-3"/></svg>QR code</button>
-            </div>
-
-            <div class="qr" id="qrPanel" hidden>
-              <div class="qr-img" id="qrImg" role="img" aria-label="QR code for your Hunter Link"></div>
-              <p><strong>Scan to try it on your phone</strong>Open your camera, point it at the code, and the link will open in the YouTube app.</p>
-            </div>
-          </div>
-
-          <div class="history" id="history" hidden>
-            <div class="history-head"><span>Recent links</span><button type="button" id="clearHistory">Clear</button></div>
-            <ul id="historyList"></ul>
-          </div>
-        </div>
+  <main id="main" class="wrap" aria-label="Hunter Linker">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-index">HL / 00</span> Smart links for the open web</p>
+        <h1 id="heroTitle">Links should<br>open where<br>they belong.</h1>
+        <p class="lead">Turn ordinary URLs into smart links that open directly in their intended applications, with browser fallback when necessary.</p>
+        <ul class="hero-points">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg> App-aware handoff</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg> Browser fallback</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg> No account required</li>
+        </ul>
+        <p class="hero-foot"><span class="rule"></span> Independent. Platform-agnostic. Built to be understood.</p>
       </div>
 
-      <div class="demo" aria-label="Animated demonstration of how a Hunter Link works">
-        <div class="phone" id="phone" data-step="0">
-          <div class="screen">
-            <div class="scr s0">
-              <div class="scr-title">Any app · Chat</div>
-              <div class="bubble">this one is wild 😳</div>
-              <div class="bubble me"><span class="lnk" id="demoLink">hunter/yt/jNQXAC9IVRw<i class="tap"></i></span></div>
-            </div>
-            <div class="scr s1">
-              <img class="logo" src="/assets/hunter-linker-mark.svg" alt="" width="44" height="44">
-              <div class="t">Hunter Linker</div>
-              <div class="s">Detecting your device…</div>
-              <div class="bar"><i></i></div>
-            </div>
-            <div class="scr s2">
-              <div class="player">
-                <svg class="play" viewBox="0 0 68 48" aria-hidden="true"><use href="#yt"/></svg>
-                <i class="prog"></i>
-              </div>
-              <div class="lines"><i></i><i></i><i></i></div>
-              <span class="app-badge">✓ Opened in YouTube app</span>
-            </div>
+      <div class="tool" id="tool">
+        <div class="tool-head">
+          <div>
+            <p class="tool-kicker">Create a smart link</p>
+            <p class="tool-title">Paste a URL. We handle the handoff.</p>
+          </div>
+          <span class="status-tag"><i aria-hidden="true"></i> YouTube</span>
+        </div>
+
+        <label for="sourceInput" class="tool-label">Source URL</label>
+        <div class="input-row">
+          <input type="text" class="field" id="sourceInput" placeholder="Paste a URL…" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="sourceHint errorMsg">
+          <button class="ghost paste-btn" id="pasteBtn" type="button" hidden aria-label="Paste from clipboard">
+            <svg aria-hidden="true"><use href="#i-copy"/></svg><span class="lbl">Paste</span>
+          </button>
+        </div>
+        <p class="tool-hint" id="sourceHint">YouTube links are supported today: video, Shorts, channel, or playlist.</p>
+
+        <div class="meta-row">
+          <span class="chip" id="detect" hidden></span>
+          <div class="examples" id="examples">
+            <span class="examples-label">Try a real link</span>
+            <button type="button" data-ex="https://www.youtube.com/watch?v=jNQXAC9IVRw&t=5">Video</button>
+            <button type="button" data-ex="https://www.youtube.com/shorts/UF8uR6Z6KLc">Shorts</button>
+            <button type="button" data-ex="https://www.youtube.com/@YouTube">Channel</button>
+            <button type="button" data-ex="https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI">Playlist</button>
           </div>
         </div>
-        <div class="steps" role="group" aria-label="Demo steps">
-          <button class="step-btn" type="button" data-s="0" aria-pressed="true"><b>1</b>Tap the link</button>
-          <button class="step-btn" type="button" data-s="1" aria-pressed="false"><b>2</b>We detect your phone</button>
-          <button class="step-btn" type="button" data-s="2" aria-pressed="false"><b>3</b>App opens</button>
+
+        <div class="opts" id="opts" hidden>
+          <label for="startInput">Start at</label>
+          <input type="text" id="startInput" placeholder="0:00" inputmode="numeric" autocomplete="off" aria-label="Start time, for example 1:30">
+          <span id="startHint"></span>
+        </div>
+
+        <p class="error" id="errorMsg" role="alert" hidden></p>
+
+        <button class="btn block generate" id="generateBtn" type="button">
+          <span>Create smart link</span>
+          <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+        </button>
+
+        <p class="tool-privacy"><svg aria-hidden="true"><use href="#i-shield"/></svg> Generated locally in your browser. Nothing is uploaded.</p>
+
+        <div class="result" id="resultView" hidden>
+          <div class="result-head">
+            <span>Your smart link</span>
+            <span class="result-state">Ready</span>
+          </div>
+
+          <div class="preview">
+            <div class="thumb" id="pvThumb">
+              <svg aria-hidden="true"><use href="#yt"/></svg>
+            </div>
+            <div class="pv-text">
+              <p class="pv-title" id="pvTitle"></p>
+              <p class="pv-sub" id="pvSub"></p>
+            </div>
+          </div>
+
+          <div class="result-box">
+            <input type="text" id="resultInput" readonly aria-label="Your Hunter Link" onfocus="this.select()">
+            <button class="copy-btn" id="copyBtn" type="button">Copy</button>
+          </div>
+
+          <div class="actions">
+            <button class="ghost" id="shareBtn" type="button">
+              <svg aria-hidden="true"><use href="#i-share"/></svg>Share</button>
+            <a class="ghost" id="testLink" href="#" target="_blank" rel="noopener">
+              <svg aria-hidden="true"><use href="#i-external"/></svg>Test it</a>
+            <button class="ghost" id="qrBtn" type="button" aria-expanded="false" aria-controls="qrPanel">
+              <svg aria-hidden="true"><use href="#i-qr"/></svg>QR code</button>
+          </div>
+
+          <div class="qr" id="qrPanel" hidden>
+            <div class="qr-img" id="qrImg" role="img" aria-label="QR code for your Hunter Link"></div>
+            <p><strong>Scan to try it on your phone</strong>Open your camera, point it at the code, and follow the link to the destination app or browser fallback.</p>
+          </div>
+        </div>
+
+        <div class="history" id="history" hidden>
+          <div class="history-head"><span>Recent links</span><button type="button" id="clearHistory">Clear</button></div>
+          <ul id="historyList"></ul>
         </div>
       </div>
     </section>
 
-    <section class="block" id="how">
-      <p class="eyebrow reveal">Why it exists</p>
-      <h2 class="reveal">In-app browsers hide the YouTube app. We get you out.</h2>
-      <p class="sec-sub reveal">Tap a normal YouTube link inside Instagram, TikTok or Facebook and you stay stuck in a stripped-down browser — signed out, no subscriptions, no history. Hunter Links hand the tap to your phone's YouTube app instead.</p>
+    <div class="principle-bar">
+      <div><span class="mono">01</span><p>Device-aware routing</p></div>
+      <div><span class="mono">02</span><p>App handoff with a real tap</p></div>
+      <div><span class="mono">03</span><p>Browser fallback by default</p></div>
+      <div><span class="mono">04</span><p>No analytics or accounts</p></div>
+    </div>
+
+    <section class="block" id="why" aria-labelledby="whyTitle">
+      <div class="section-head">
+        <p class="eyebrow"><span class="eyebrow-index">01</span> Why ordinary links fail</p>
+        <h2 id="whyTitle">A link can be correct and still open in the wrong place.</h2>
+        <p class="sec-sub">Most URLs are only addresses. They do not tell a phone whether the destination belongs in an app, a browser, or the embedded browser inside another app. In-app browsers often keep the destination to themselves.</p>
+      </div>
+
       <div class="grid c4">
         <article class="card reveal">
-          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg></div>
-          <h3>Escapes in-app browsers</h3>
-          <p>Detects Instagram, TikTok, Facebook, Snapchat, LinkedIn and more, then asks for one tap to open the app.</p>
+          <div class="ico"><svg aria-hidden="true"><use href="#i-phone"/></svg></div>
+          <span class="card-index">01 / Context</span>
+          <h3>Embedded browsers isolate the page.</h3>
+          <p>When someone taps a link inside Instagram, TikTok or Facebook, the destination can open in a stripped-down web view: signed out, without subscriptions, and without the app's normal context.</p>
         </article>
         <article class="card reveal">
-          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg></div>
-          <h3>Instant, with a safety net</h3>
-          <p>Tries the app right away. If it isn't installed, you land on youtube.com after a couple of seconds.</p>
+          <div class="ico"><svg aria-hidden="true"><use href="#i-link"/></svg></div>
+          <span class="card-index">02 / Gesture</span>
+          <h3>App hand-offs require a real tap.</h3>
+          <p>Mobile operating systems deliberately block automatic app launches from many contexts. A plain redirect is not enough; the user often has to confirm the jump themselves.</p>
         </article>
         <article class="card reveal">
-          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-          <h3>Starts at the right second</h3>
-          <p>Keep a timestamp from the original URL, or set your own &mdash; the video starts exactly where you want.</p>
+          <div class="ico"><svg aria-hidden="true"><use href="#i-globe"/></svg></div>
+          <span class="card-index">03 / Intent</span>
+          <h3>Plain URLs carry no intent.</h3>
+          <p>Nothing in a standard link says “try the app first, then use the web.” That logic has to be built into the link and the page that opens it.</p>
         </article>
         <article class="card reveal">
-          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg></div>
-          <h3>Private by design</h3>
-          <p>Links are built right in your browser. No accounts, no server-side database — your recent links stay on your device.</p>
+          <div class="ico"><svg aria-hidden="true"><use href="#i-shield"/></svg></div>
+          <span class="card-index">04 / Fallback</span>
+          <h3>Fallbacks are rarely explicit.</h3>
+          <p>If an app is missing or a handoff fails, the user can hit a dead end. A dependable link always provides a way to continue in the browser.</p>
         </article>
       </div>
     </section>
 
-    <section class="block" id="formats">
-      <p class="eyebrow reveal">Supported links</p>
-      <h2 class="reveal">Paste almost anything YouTube.</h2>
-      <p class="sec-sub reveal">Full URLs, share links, embeds, mobile and music links — or just a bare video ID or <code style="color:var(--text)">@handle</code>.</p>
+    <section class="block" id="how" aria-labelledby="howTitle">
+      <div class="section-head">
+        <p class="eyebrow"><span class="eyebrow-index">02</span> How Hunter Linker works</p>
+        <h2 id="howTitle">One link. The right destination. A way back.</h2>
+        <p class="sec-sub">Hunter Linker adds the routing logic that ordinary URLs leave out. Parsing, validation and link generation happen in your browser — not on a Hunter Linker server.</p>
+      </div>
+
+      <div class="how-grid">
+        <div class="step-list">
+          <article class="step reveal">
+            <span class="step-num">01</span>
+            <div>
+              <h3>Paste a supported URL.</h3>
+              <p>The parser reads full URLs, share links, embeds, mobile links, bare IDs and handles. Existing timestamps are preserved.</p>
+            </div>
+          </article>
+          <article class="step reveal">
+            <span class="step-num">02</span>
+            <div>
+              <h3>We resolve the destination.</h3>
+              <p>A compact Hunter Link stores the destination and the format. When it is opened, the page detects the device and prepares the correct app route.</p>
+            </div>
+          </article>
+          <article class="step reveal">
+            <span class="step-num">03</span>
+            <div>
+              <h3>The link opens with a fallback.</h3>
+              <p>The app is tried first where the platform allows it. In-app browsers get a one-tap button. If the app cannot take over, the browser destination remains available.</p>
+            </div>
+          </article>
+          <p class="inline-note"><span class="mono">Note</span> Device detection uses the user agent in your browser. There is no server-side profile and no stored request history.</p>
+        </div>
+
+        <div class="demo" role="group" aria-label="Animated demonstration of how a Hunter Link works">
+          <div class="phone" id="phone" data-step="0">
+            <div class="screen">
+              <div class="scr s0">
+                <div class="scr-title">Shared link</div>
+                <div class="bubble">this one is worth opening properly</div>
+                <div class="bubble me"><span class="lnk" id="demoLink">hunter/yt/jNQXAC9IVRw<i class="tap"></i></span></div>
+                <div class="scr-caption">Tap the link, not the preview.</div>
+              </div>
+              <div class="scr s1">
+                <img class="logo" src="/assets/hunter-linker-mark.png" alt="" width="46" height="46" loading="lazy" decoding="async">
+                <div class="t">Hunter Linker</div>
+                <div class="s">Detecting your device…</div>
+                <div class="bar"><i></i></div>
+              </div>
+              <div class="scr s2">
+                <div class="player">
+                  <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><use href="#yt"/></svg>
+                  <i class="prog"></i>
+                </div>
+                <div class="lines"><i></i><i></i><i></i></div>
+                <span class="app-badge">✓ Opened in the destination app</span>
+              </div>
+            </div>
+          </div>
+          <div class="steps" role="group" aria-label="Demo steps">
+            <button class="step-btn" type="button" data-s="0" aria-pressed="true"><b>1</b>Tap the link</button>
+            <button class="step-btn" type="button" data-s="1" aria-pressed="false"><b>2</b>Device detected</button>
+            <button class="step-btn" type="button" data-s="2" aria-pressed="false"><b>3</b>App opens</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="platforms" aria-labelledby="platformsTitle">
+      <div class="section-head">
+        <p class="eyebrow"><span class="eyebrow-index">03</span> Supported platforms</p>
+        <h2 id="platformsTitle">YouTube is a priority. It is not the product.</h2>
+        <p class="sec-sub">Hunter Linker starts with YouTube because its link formats are explicit and reliable. The product is the handoff model itself — and we only list what actually works today.</p>
+      </div>
+
+      <div class="platform-layout">
+        <article class="platform-primary reveal">
+          <div class="platform-head">
+            <span class="platform-icon big"><svg aria-hidden="true"><use href="#p-youtube"/></svg></span>
+            <div>
+              <p class="mono">Source integration</p>
+              <h3>YouTube</h3>
+            </div>
+            <span class="status-tag solid"><i aria-hidden="true"></i> Available</span>
+          </div>
+          <p class="platform-copy">Video, Shorts, channel handles, channel IDs and playlists are supported, including timestamps and common share-link variants. Full formats are documented below.</p>
+          <ul class="format-list">
+            <li>Video</li>
+            <li>Shorts</li>
+            <li>Channel</li>
+            <li>Playlist</li>
+            <li>Timestamp</li>
+            <li>Channel ID</li>
+          </ul>
+          <a class="text-link" href="#formats">See every supported format <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </article>
+
+        <div class="platform-context reveal">
+          <p class="mono">Where Hunter Links are opened</p>
+          <h3>In-app browsers we handle</h3>
+          <p class="platform-copy">These are opening contexts, not source integrations. Hunter Linker detects them locally and shows a one-tap handoff when the operating system requires it.</p>
+          <div class="platform-chips">
+            <span class="platform-chip"><svg aria-hidden="true"><use href="#p-instagram"/></svg>Instagram</span>
+            <span class="platform-chip"><svg aria-hidden="true"><use href="#p-tiktok"/></svg>TikTok</span>
+            <span class="platform-chip"><svg aria-hidden="true"><use href="#p-facebook"/></svg>Facebook</span>
+            <span class="platform-chip"><svg aria-hidden="true"><use href="#p-messenger"/></svg>Messenger</span>
+            <span class="platform-chip"><svg aria-hidden="true"><use href="#p-snapchat"/></svg>Snapchat</span>
+            <span class="platform-chip"><svg aria-hidden="true"><use href="#p-linkedin"/></svg>LinkedIn</span>
+            <span class="platform-chip"><svg aria-hidden="true"><use href="#p-x"/></svg>X</span>
+            <span class="platform-chip"><svg aria-hidden="true"><use href="#p-pinterest"/></svg>Pinterest</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="notice reveal">
+        <span class="mono">Transparency</span>
+        <p>We do not convert Instagram, TikTok, Facebook or other social links. Those names describe where a Hunter Link is opened. Additional source platforms are not advertised until they are genuinely supported.</p>
+      </div>
+    </section>
+
+    <section class="block" id="formats" aria-labelledby="formatsTitle">
+      <div class="section-head">
+        <p class="eyebrow"><span class="eyebrow-index">04</span> YouTube link formats</p>
+        <h2 id="formatsTitle">The YouTube formats, in detail.</h2>
+        <p class="sec-sub">Full URLs, share links, embeds, mobile and music links all work — or paste a bare video ID or <code class="inline-code">@handle</code>. Output paths are stable and readable.</p>
+      </div>
+
       <div class="grid c3" id="fmtGrid">
-        <article class="card fmt reveal"><header><h3>Video</h3><span class="chip ok">/yt/ID</span></header>
-          <code class="code">youtube.com/watch?v=jNQXAC9IVRw</code><span class="arrow">↓</span><code class="code out">/yt/jNQXAC9IVRw</code>
-          <button class="ghost try" type="button" data-ex="https://youtu.be/jNQXAC9IVRw">Try it</button></article>
-        <article class="card fmt reveal"><header><h3>Shorts</h3><span class="chip ok">/yts/ID</span></header>
-          <code class="code">youtube.com/shorts/UF8uR6Z6KLc</code><span class="arrow">↓</span><code class="code out">/yts/UF8uR6Z6KLc</code>
-          <button class="ghost try" type="button" data-ex="https://www.youtube.com/shorts/UF8uR6Z6KLc">Try it</button></article>
-        <article class="card fmt reveal"><header><h3>Channel</h3><span class="chip ok">/yt/@handle</span></header>
-          <code class="code">youtube.com/@YouTube</code><span class="arrow">↓</span><code class="code out">/yt/@YouTube</code>
-          <button class="ghost try" type="button" data-ex="@YouTube">Try it</button></article>
-        <article class="card fmt reveal"><header><h3>Playlist</h3><span class="chip ok">/ytp/ID</span></header>
-          <code class="code">youtube.com/playlist?list=PL…</code><span class="arrow">↓</span><code class="code out">/ytp/PLFgquLnL59a…</code>
-          <button class="ghost try" type="button" data-ex="https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI">Try it</button></article>
-        <article class="card fmt reveal"><header><h3>Channel ID</h3><span class="chip ok">/ytc/UC…</span></header>
-          <code class="code">youtube.com/channel/UC_x5XG1OV2P6uZZ5FSM9Ttw</code><span class="arrow">↓</span><code class="code out">/ytc/UC_x5XG1OV2P6uZZ5FSM9Ttw</code>
-          <button class="ghost try" type="button" data-ex="https://www.youtube.com/channel/UC_x5XG1OV2P6uZZ5FSM9Ttw">Try it</button></article>
-        <article class="card fmt reveal"><header><h3>With timestamp</h3><span class="chip ok">?t=90</span></header>
-          <code class="code">youtu.be/jNQXAC9IVRw?t=1m30s</code><span class="arrow">↓</span><code class="code out">/yt/jNQXAC9IVRw?t=90</code>
-          <button class="ghost try" type="button" data-ex="https://youtu.be/jNQXAC9IVRw?t=1m30s">Try it</button></article>
+        <article class="card fmt reveal">
+          <header><h3>Video</h3><span class="chip ok">/yt/ID</span></header>
+          <code class="code">youtube.com/watch?v=jNQXAC9IVRw</code>
+          <span class="arrow" aria-hidden="true">↓</span>
+          <code class="code out">/yt/jNQXAC9IVRw</code>
+          <button class="ghost try" type="button" data-ex="https://youtu.be/jNQXAC9IVRw">Try it</button>
+        </article>
+        <article class="card fmt reveal">
+          <header><h3>Shorts</h3><span class="chip ok">/yts/ID</span></header>
+          <code class="code">youtube.com/shorts/UF8uR6Z6KLc</code>
+          <span class="arrow" aria-hidden="true">↓</span>
+          <code class="code out">/yts/UF8uR6Z6KLc</code>
+          <button class="ghost try" type="button" data-ex="https://www.youtube.com/shorts/UF8uR6Z6KLc">Try it</button>
+        </article>
+        <article class="card fmt reveal">
+          <header><h3>Channel</h3><span class="chip ok">/yt/@handle</span></header>
+          <code class="code">youtube.com/@YouTube</code>
+          <span class="arrow" aria-hidden="true">↓</span>
+          <code class="code out">/yt/@YouTube</code>
+          <button class="ghost try" type="button" data-ex="@YouTube">Try it</button>
+        </article>
+        <article class="card fmt reveal">
+          <header><h3>Playlist</h3><span class="chip ok">/ytp/ID</span></header>
+          <code class="code">youtube.com/playlist?list=PL…</code>
+          <span class="arrow" aria-hidden="true">↓</span>
+          <code class="code out">/ytp/PLFgquLnL59a…</code>
+          <button class="ghost try" type="button" data-ex="https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI">Try it</button>
+        </article>
+        <article class="card fmt reveal">
+          <header><h3>Channel ID</h3><span class="chip ok">/ytc/UC…</span></header>
+          <code class="code">youtube.com/channel/UC_x5XG1OV2P6uZZ5FSM9Ttw</code>
+          <span class="arrow" aria-hidden="true">↓</span>
+          <code class="code out">/ytc/UC_x5XG1OV2P6uZZ5FSM9Ttw</code>
+          <button class="ghost try" type="button" data-ex="https://www.youtube.com/channel/UC_x5XG1OV2P6uZZ5FSM9Ttw">Try it</button>
+        </article>
+        <article class="card fmt reveal">
+          <header><h3>With timestamp</h3><span class="chip ok">?t=90</span></header>
+          <code class="code">youtu.be/jNQXAC9IVRw?t=1m30s</code>
+          <span class="arrow" aria-hidden="true">↓</span>
+          <code class="code out">/yt/jNQXAC9IVRw?t=90</code>
+          <button class="ghost try" type="button" data-ex="https://youtu.be/jNQXAC9IVRw?t=1m30s">Try it</button>
+        </article>
       </div>
     </section>
 
-    <section class="block" id="faq">
-      <p class="eyebrow reveal">FAQ</p>
-      <h2 class="reveal">Good questions.</h2>
-      <div class="faq reveal" style="margin-top:28px">
-        <details><summary>Why does a normal YouTube link open in a browser?</summary>
-          <p>Apps like Instagram, TikTok and Facebook open links in their own embedded browser, which usually blocks apps from launching. Hunter Linker shows a tap-to-open button there, because phones only allow the jump to the app after a real tap.</p></details>
-        <details><summary>What if I don't have the YouTube app?</summary>
-          <p>Nothing breaks. If the app doesn't take over within about two seconds, you're sent to the normal youtube.com page instead.</p></details>
-        <details><summary>Does it work on desktop?</summary>
-          <p>Yes. On a computer the link simply continues to youtube.com in your browser.</p></details>
-        <details><summary>Do you store or track my links?</summary>
-          <p>No server stores them. Links are generated in your browser, and the "Recent links" list lives in your browser's local storage — clear it any time. Previews load the thumbnail and title directly from YouTube.</p></details>
-        <details><summary><span>Does it support old /c/name or /user/name URLs?</span></summary>
-          <p>Not directly — those legacy URLs can't be mapped reliably. Open the channel on YouTube and copy its <code>@handle</code> or <code>/channel/UC…</code> link instead.</p></details>
-        <details><summary>Can I save the link as a QR code?</summary>
-          <p>Yes — hit "QR code" under any generated link and scan it with your phone.</p></details>
+    <section class="block" id="devices" aria-labelledby="devicesTitle">
+      <div class="section-head">
+        <p class="eyebrow"><span class="eyebrow-index">05</span> Device compatibility</p>
+        <h2 id="devicesTitle">The fallback is part of the design.</h2>
+        <p class="sec-sub">A smart link should never be a dead end. Hunter Linker chooses a strategy for the environment it detects, then provides a browser route when the app cannot take over.</p>
+      </div>
+
+      <div class="table-wrap reveal">
+        <table class="spec-table">
+          <thead>
+            <tr><th scope="col">Environment</th><th scope="col">What happens</th><th scope="col">Fallback</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="env"><svg aria-hidden="true"><use href="#i-phone"/></svg>iOS browser</span></td>
+              <td data-label="What happens">Uses the YouTube app URL scheme to request a handoff to the installed app.</td>
+              <td data-label="Fallback">Continues to youtube.com if the app does not open.</td>
+            </tr>
+            <tr>
+              <td><span class="env"><svg aria-hidden="true"><use href="#i-phone"/></svg>Android browser</span></td>
+              <td data-label="What happens">Uses an Android intent with the YouTube package as the target.</td>
+              <td data-label="Fallback">Uses the intent's browser fallback URL when the app is unavailable.</td>
+            </tr>
+            <tr>
+              <td><span class="env"><svg aria-hidden="true"><use href="#i-link"/></svg>In-app browser</span></td>
+              <td data-label="What happens">Shows a one-tap “Open in YouTube” action because the OS requires a real user gesture.</td>
+              <td data-label="Fallback">Includes instructions for escaping the in-app browser to Safari or Chrome.</td>
+            </tr>
+            <tr>
+              <td><span class="env"><svg aria-hidden="true"><use href="#i-monitor"/></svg>Desktop</span></td>
+              <td data-label="What happens">Continues directly to the standard web destination.</td>
+              <td data-label="Fallback">The browser is already the destination.</td>
+            </tr>
+            <tr>
+              <td><span class="env"><svg aria-hidden="true"><use href="#i-globe"/></svg>App not installed</span></td>
+              <td data-label="What happens">The handoff times out after about two seconds.</td>
+              <td data-label="Fallback">Redirects to the web destination instead of leaving a blank screen.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note reveal"><span class="mono">Reality check</span> App hand-off behaviour differs slightly between operating-system versions and in-app browsers. Test on a real device before sharing links widely.</p>
+    </section>
+
+    <section class="block privacy" id="privacy" aria-labelledby="privacyTitle">
+      <div class="privacy-grid">
+        <div class="privacy-intro">
+          <p class="eyebrow"><span class="eyebrow-index">06</span> Privacy &amp; transparency</p>
+          <h2 id="privacyTitle">Private because there is little to collect.</h2>
+          <p class="sec-sub">There is no Hunter Linker account, backend database or analytics script. Link generation happens in the browser, and the recent-links list belongs to your device.</p>
+        </div>
+        <div class="privacy-list">
+          <article class="privacy-item reveal">
+            <span class="privacy-num">01</span>
+            <div><h3>Links are built locally.</h3><p>Parsing, validation and Hunter Link generation run as JavaScript in your browser. Your source URL is not sent to a Hunter Linker server.</p></div>
+          </article>
+          <article class="privacy-item reveal">
+            <span class="privacy-num">02</span>
+            <div><h3>History stays on your device.</h3><p>The last six links are stored in localStorage so you can return to them. Clear them at any time from the generator.</p></div>
+          </article>
+          <article class="privacy-item reveal">
+            <span class="privacy-num">03</span>
+            <div><h3>Only previews reach the source platform.</h3><p>For YouTube videos and Shorts, the browser may request a thumbnail and public oEmbed title directly from YouTube. If those requests are blocked, the preview is simply omitted.</p></div>
+          </article>
+          <article class="privacy-item reveal">
+            <span class="privacy-num">04</span>
+            <div><h3>No tracking scripts.</h3><p>There is no analytics, advertising or fingerprinting code. The site is static HTML, CSS and JavaScript with the QR encoder bundled locally.</p></div>
+          </article>
+        </div>
+      </div>
+      <div class="transparency-note reveal">
+        <span class="mono">What leaves your browser</span>
+        <p>Opening a smart link requests this site's static files. YouTube previews may contact YouTube directly. There is no Hunter Linker API or server-side link-building service.</p>
       </div>
     </section>
 
-    <section class="cta">
-      <h2 class="reveal">Ready to make your first Hunter Link?</h2>
-      <a class="btn reveal" href="#tool" id="ctaBtn">Create a link</a>
+    <section class="block" id="faq" aria-labelledby="faqTitle">
+      <div class="section-head">
+        <p class="eyebrow"><span class="eyebrow-index">07</span> FAQ</p>
+        <h2 id="faqTitle">Good questions, direct answers.</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Why does an ordinary link open in an in-app browser?</summary>
+          <p>Apps such as Instagram, TikTok, Facebook and Messenger often open links in their own embedded browser. Those web views usually block automatic app launches and can omit the signed-in state, subscriptions and history you expect from the destination app. Hunter Linker works around that handoff instead of pretending it does not exist.</p>
+        </details>
+        <details>
+          <summary>Which platforms can I convert links from?</summary>
+          <p>YouTube is the supported source platform today. Hunter Linker does not currently convert Instagram, TikTok, Facebook or other social links. Those platform names appear on this site because they are the in-app browsers where a Hunter Link can be opened and handed off.</p>
+        </details>
+        <details>
+          <summary>Which YouTube link types are supported?</summary>
+          <p>Videos, Shorts, channel handles, channel IDs and playlists are supported, including timestamps. Full URLs, youtu.be links, embeds, live links, mobile links, music links, bare video IDs and @handles are accepted. Legacy /c/name and /user/name URLs cannot be mapped reliably, so use the channel's @handle or /channel/UC… link instead.</p>
+        </details>
+        <details>
+          <summary>What happens if the app is not installed?</summary>
+          <p>Nothing breaks. The handoff is given about two seconds to take over. If the app does not open, the link continues to the standard web destination instead of leaving you on a blank screen.</p>
+        </details>
+        <details>
+          <summary>Does it work on desktop?</summary>
+          <p>Yes. On a computer there is no app handoff to perform, so the link continues to the web destination in your browser.</p>
+        </details>
+        <details>
+          <summary>How does device detection work?</summary>
+          <p>The redirect page reads the user agent in your browser to distinguish iOS, Android, desktop and common in-app browsers. That decision happens locally. No device profile is sent to or stored by Hunter Linker.</p>
+        </details>
+        <details>
+          <summary>Do you store or track my links?</summary>
+          <p>No server stores them. Links are generated in your browser, and the recent-links list lives in your browser's local storage — clear it any time. YouTube previews load a thumbnail and title directly from YouTube; if those requests are blocked, the preview is omitted.</p>
+        </details>
+        <details>
+          <summary>Does it work inside Instagram, TikTok and Facebook?</summary>
+          <p>Those in-app browsers are detected, and the page shows a one-tap “Open in YouTube” button because the operating system requires a real user gesture. If the button is blocked, the page also explains how to reopen the current page in Safari or Chrome and try again.</p>
+        </details>
+        <details>
+          <summary>Can I keep or change a timestamp?</summary>
+          <p>Yes. A timestamp from the original URL is preserved, and you can edit the start time in the generator. The generated link carries the value in seconds.</p>
+        </details>
+        <details>
+          <summary>Can I share a link as a QR code?</summary>
+          <p>Yes. Generate a link, open “QR code”, and scan it with your phone. The QR code points at the Hunter Link, not directly at the destination.</p>
+        </details>
+        <details>
+          <summary>Is Hunter Linker affiliated with YouTube or Google?</summary>
+          <p>No. Hunter Linker is an independent utility. YouTube, Instagram, TikTok, Facebook and other names are trademarks of their respective owners and are used only to describe compatibility.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="cta" aria-labelledby="ctaTitle">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-index">08</span> Start here</p>
+        <h2 id="ctaTitle">Make the next link land in the right place.</h2>
+      </div>
+      <a class="btn" href="#tool" id="ctaBtn">Create a smart link <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
-      <span>© <span id="year"></span> Hunter Linker · Not affiliated with YouTube or Google.</span>
-      <span><a href="#tool">Create a link</a> &nbsp;·&nbsp; <a href="#faq">FAQ</a></span>
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <span class="brand-mark"><img src="/assets/hunter-linker-wordmark.png" alt="Hunter Linker" width="156" height="52" loading="lazy" decoding="async"></span>
+          <p>Links should open where they belong. A small, independent utility for the handoff between the web and the apps you already use.</p>
+        </div>
+        <nav class="footer-col" aria-label="Product">
+          <h3>Product</h3>
+          <a href="#tool">Create a link</a>
+          <a href="#how">How it works</a>
+          <a href="#formats">Formats</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <nav class="footer-col" aria-label="Coverage">
+          <h3>Coverage</h3>
+          <a href="#platforms">Supported platforms</a>
+          <a href="#devices">Device compatibility</a>
+          <a href="#formats">YouTube formats</a>
+          <a href="#privacy">Privacy</a>
+        </nav>
+        <div class="footer-col">
+          <h3>Principles</h3>
+          <span>No account</span>
+          <span>No analytics</span>
+          <span>Browser fallback</span>
+          <span>Runs locally</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year"></span> Hunter Linker. Independent project.</span>
+        <span>Not affiliated with YouTube, Google, Instagram, TikTok, or Meta.</span>
+      </div>
     </div>
   </footer>
 </div>
 
 <!-- ===================================================  REDIRECT  ===== -->
-<main id="redirectView">
+<div id="redirectView">
   <div class="rv-card">
-    <a class="brand" href="/" aria-label="Hunter Linker home"><img src="/assets/hunter-linker-mark.svg" alt="" width="30" height="30"><span>Hunter Linker</span></a>
+    <div class="rv-top">
+      <a class="brand" href="/" aria-label="Hunter Linker home">
+        <span class="brand-mark"><img src="/assets/hunter-linker-mark.png" alt="Hunter Linker" width="40" height="40"></span>
+      </a>
+      <span class="rv-step">Smart handoff</span>
+    </div>
 
     <div class="rv-media" id="rvMedia">
       <span class="chip badge" id="rvBadge" hidden></span>
@@ -252,16 +658,16 @@
     <div class="progress" id="progress" aria-hidden="true"><i></i></div>
 
     <button class="btn block" id="openBtn" type="button">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5v14l11-7L8 5z" fill="#fff"/></svg>
       <span id="btnLabel">Open in YouTube</span>
+      <svg aria-hidden="true"><use href="#i-external"/></svg>
     </button>
-    <a class="quiet" id="webLink" href="https://www.youtube.com" rel="noopener">Open on youtube.com instead</a>
+    <a class="quiet" id="webLink" href="https://www.youtube.com" rel="noopener">Open on the web instead</a>
 
     <div class="fallback" id="fallback" hidden></div>
 
-    <a class="make-own" href="/">Make your own Hunter Link →</a>
+    <a class="make-own" href="/">Create your own Hunter Link <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
   </div>
-</main>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
