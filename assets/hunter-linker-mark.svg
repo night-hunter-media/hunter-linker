@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Hunter Linker">
+  <title>Hunter Linker</title>
+  <g stroke="#ff2e2e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path transform="translate(17.9 17.9) rotate(45)" d="M12.98 -4.18A6.5 6.5 0 0 0 8 -6.5H-8A6.5 6.5 0 0 0 -8 6.5H8A6.5 6.5 0 0 0 12.98 4.18"/>
+    <path transform="translate(46.1 46.1) rotate(45) scale(-1 1)" d="M12.98 -4.18A6.5 6.5 0 0 0 8 -6.5H-8A6.5 6.5 0 0 0 -8 6.5H8A6.5 6.5 0 0 0 12.98 4.18"/>
+  </g>
+  <!-- arrow: open chevron at the tail, filled head at the tip -->
+  <g stroke="#f5f5f5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 49L48 16" stroke-width="3.4"/>
+    <path d="M8 49H15V56" stroke-width="3.4"/>
+    <path d="M55 9L52.4 21.8L42.2 11.6Z" fill="#f5f5f5" stroke-width="2.2"/>
+  </g>
+</svg>
