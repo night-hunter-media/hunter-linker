@@ -39,7 +39,7 @@ Hunter Linker detects where it's running and picks the right strategy:
 - **Recent links.** The last 6 links are kept in your browser only.
 - **Smart redirect page.** Platform-aware (Android intents, iOS URL scheme), with no Back-button loops and an "Open again" state when you return from the app.
 - **Private by design.** No backend, no accounts, no analytics. Links are generated in your browser.
-- **Zero dependencies.** One `index.html` (the QR encoder is inlined) plus `vercel.json`.
+- **Zero dependencies.** Plain HTML, CSS and JS (the QR encoder is bundled locally) plus `vercel.json`.
 
 ## Link formats
 
@@ -81,7 +81,13 @@ npx serve .         # static preview of the landing page
 
 ```
 .
-├── index.html      # landing page + redirect logic (one self-contained file)
+├── index.html      # markup for the landing page and the redirect view
+├── css/
+│   └── styles.css  # all styles
+├── js/
+│   ├── theme.js    # early route/theme flag, runs before first paint
+│   ├── qrcode.js   # bundled QR encoder
+│   └── main.js     # link parsing, generator, redirect logic
 ├── vercel.json     # rewrites and headers
 └── assets/
     ├── hunter-linker-mark.svg   # logo mark
@@ -92,7 +98,7 @@ npx serve .         # static preview of the landing page
 ## How it works
 
 1. `vercel.json` sends every request to `index.html`.
-2. A tiny inline script checks the path. `/yt/…`, `/yts/…`, `/ytp/…` and `/ytc/…` show the **redirect view**. Everything else shows the **landing page**.
+2. A tiny script (`js/theme.js`) runs before first paint and checks the path. `/yt/…`, `/yts/…`, `/ytp/…` and `/ytc/…` show the **redirect view**. Everything else shows the **landing page**.
 3. The redirect view detects the platform from the user agent, then builds:
    - **iOS:** `youtube://www.youtube.com/<path>`
    - **Android:** an `intent://` URL with a `browser_fallback_url`
