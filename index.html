@@ -8,6 +8,8 @@
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#080808" id="themeColor">
 <meta name="color-scheme" content="light dark">
+<!-- Optional: YouTube Data API v3 key, restricted by HTTP referrer. Leave empty to use the built-in /api/channel resolver. -->
+<meta name="hunterlinker-youtube-api-key" content="">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Hunter Linker — Links should open where they belong">
 <meta property="og:description" content="A small, transparent utility for the handoff between the web and the apps you already use.">
@@ -523,7 +525,7 @@
           </article>
           <article class="privacy-item reveal">
             <span class="privacy-num">03</span>
-            <div><h3>Only previews reach the source platform.</h3><p>For YouTube videos and Shorts, the browser may request a thumbnail and public oEmbed title directly from YouTube. If those requests are blocked, the preview is simply omitted.</p></div>
+            <div><h3>Only previews reach the source platform.</h3><p>For YouTube videos, Shorts and playlists, the browser may request a thumbnail and public oEmbed title directly from YouTube. Channel logos are read from the public channel page by this site's own serverless function, through the official YouTube Data API when a key is configured, or via Unavatar as a fallback. If a lookup is blocked or rate-limited, the preview falls back to the generic icon.</p></div>
           </article>
           <article class="privacy-item reveal">
             <span class="privacy-num">04</span>
@@ -533,7 +535,7 @@
       </div>
       <div class="transparency-note reveal">
         <span class="mono">What leaves your browser</span>
-        <p>Opening a smart link requests this site's static files. YouTube previews may contact YouTube directly. There is no Hunter Linker API or server-side link-building service.</p>
+        <p>Opening a smart link requests this site's static files. YouTube previews may contact YouTube directly. Channel logos are resolved by this site's own function on Vercel or, as a fallback, by Unavatar. There is no server-side link-building service and no account data is stored.</p>
       </div>
     </section>
 
@@ -569,7 +571,7 @@
         </details>
         <details>
           <summary>Do you store or track my links?</summary>
-          <p>No server stores them. Links are generated in your browser, and the recent-links list lives in your browser's local storage — clear it any time. YouTube previews load a thumbnail and title directly from YouTube; if those requests are blocked, the preview is omitted.</p>
+          <p>No server stores them. Links are generated in your browser, and the recent-links list lives in your browser's local storage — clear it any time. Video previews load a thumbnail and title directly from YouTube. Channel logos are resolved by this site's own function, via the YouTube Data API when configured, or through Unavatar as a fallback; if those requests are blocked, the preview falls back to the generic icon.</p>
         </details>
         <details>
           <summary>Does it work inside Instagram, TikTok and Facebook?</summary>
@@ -630,6 +632,7 @@
       </div>
       <div class="footer-bottom">
         <span>© <span id="year"></span> Hunter Linker. Independent project.</span>
+        <span data-avatar-credit>Channel logo lookups via <a href="https://unavatar.io" target="_blank" rel="noopener">Unavatar</a>.</span>
         <span>Not affiliated with YouTube, Google, Instagram, TikTok, or Meta.</span>
       </div>
     </div>
@@ -666,6 +669,7 @@
     <div class="fallback" id="fallback" hidden></div>
 
     <a class="make-own" href="/">Create your own Hunter Link <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <p class="rv-credit" data-avatar-credit>Channel logo lookups via <a href="https://unavatar.io" target="_blank" rel="noopener">Unavatar</a>.</p>
   </div>
 </div>
 

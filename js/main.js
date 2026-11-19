@@ -133,18 +133,190 @@
   function webUrlFor(p) { return "https://www.youtube.com/" + ytPath(p); }
   function thumbUrl(p) { return "https://i.ytimg.com/vi/" + encodeURIComponent(p.id) + "/mqdefault.jpg"; }
 
-  // Best-effort title/author from YouTube oEmbed (silently degrades if blocked/offline)
+  // =====================================================================
+  //  Channel avatars
+  // =====================================================================
+  // YouTube's oEmbed endpoint does not support channel URLs, so resolve the
+  // avatar through the official Data API when a key is configured, otherwise
+  // through this site's own /api/channel function (which reads the public
+  // channel page), with Unavatar as the last resort. Results are cached in
+  // localStorage.
+  var YT_API_KEY = (function () {
+    var key = window.HUNTERLINKER_YT_API_KEY;
+    if (!key) {
+      var meta = document.querySelector('meta[name="hunterlinker-youtube-api-key"]');
+      key = meta ? meta.getAttribute("content") : "";
+    }
+    return String(key || "").trim();
+  })();
+
+  var AVATAR_CACHE_KEY = "hunterlinker:avatars:v1";
+  var AVATAR_TTL = 7 * 24 * 60 * 60 * 1000; // one week
+  var AVATAR_FAIL_TTL = 60 * 60 * 1000;     // retry failures after an hour
+  var avatarCache = null;
+  var channelInflight = {};
+
+  function channelKey(p) { return p.type + ":" + p.id; }
+
+  function readAvatarCache() {
+    if (avatarCache) return avatarCache;
+    try {
+      var parsed = JSON.parse(localStorage.getItem(AVATAR_CACHE_KEY));
+      avatarCache = parsed && typeof parsed === "object" ? parsed : {};
+    } catch (e) { avatarCache = {}; }
+    return avatarCache;
+  }
+  function writeAvatarCache() {
+    try {
+      var now = Date.now();
+      for (var k in avatarCache) {
+        if (avatarCache.hasOwnProperty(k) && (!avatarCache[k] || avatarCache[k].exp < now)) delete avatarCache[k];
+      }
+      localStorage.setItem(AVATAR_CACHE_KEY, JSON.stringify(avatarCache || {}));
+    } catch (e) {}
+  }
+  function cachedAvatar(p) {
+    var entry = readAvatarCache()[channelKey(p)];
+    if (!entry || !entry.exp || entry.exp < Date.now()) return null;
+    return entry;
+  }
+  function storeAvatar(p, data, ttl) {
+    readAvatarCache()[channelKey(p)] = {
+      url: data && data.url ? data.url : "",
+      title: data && data.title ? data.title : "",
+      provider: data && data.provider ? data.provider : "",
+      exp: Date.now() + ttl
+    };
+    writeAvatarCache();
+  }
+
+  function channelApiUrl(p) {
+    return "https://www.googleapis.com/youtube/v3/channels?part=snippet&key=" + encodeURIComponent(YT_API_KEY) +
+      (p.type === "i"
+        ? "&id=" + encodeURIComponent(p.id)
+        : "&forHandle=" + encodeURIComponent("@" + p.id));
+  }
+  function channelAvatarUrl(p) {
+    return "https://unavatar.io/youtube/" + (p.type === "h" ? "@" : "") +
+      encodeURIComponent(p.id) + "?json=true&fallback=false";
+  }
+  function channelProxyUrl(p) {
+    return "/api/channel?" +
+      (p.type === "i" ? "id=" : "handle=") + encodeURIComponent(p.id);
+  }
+
+  // Unavatar's free tier asks for visible attribution, so only show the credit
+  // when Unavatar actually supplied the logo.
+  function avatarNeedsCredit(provider) { return provider === "unavatar"; }
+
+  // cb({ url, title } | null) — deduped, cached, best-effort.
+  function fetchChannel(p, cb) {
+    if (p.type !== "h" && p.type !== "i") return cb(null);
+    var hit = cachedAvatar(p);
+    if (hit) {
+      if (hit.url) setAvatarCredit(avatarNeedsCredit(hit.provider));
+      return cb(hit.url ? hit : null);
+    }
+
+    var key = channelKey(p);
+    if (channelInflight[key]) { channelInflight[key].push(cb); return; }
+    channelInflight[key] = [cb];
+
+    var settled = false;
+    var ctl = window.AbortController ? new AbortController() : null;
+    var opts = ctl ? { signal: ctl.signal } : undefined;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); settle(null); }, 9000);
+
+    function settle(data) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      storeAvatar(p, data, data && data.url ? AVATAR_TTL : AVATAR_FAIL_TTL);
+      if (data && data.url) setAvatarCredit(avatarNeedsCredit(data.provider));
+      var listeners = channelInflight[key] || [];
+      delete channelInflight[key];
+      listeners.forEach(function (fn) { fn(data && data.url ? data : null); });
+    }
+
+    // Last resort: Unavatar. Its free tier is rate-limited and requires credit.
+    function viaUnavatar() {
+      fetch(channelAvatarUrl(p), opts)
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function (j) {
+          var url = j && j.url;
+          if (!url || !/^https:\/\//.test(url)) return Promise.reject();
+          settle({ url: url, provider: "unavatar" });
+        })
+        .catch(function () { if (!settled) settle(null); });
+    }
+
+    // Keyless path: this site's own function reads the public channel page.
+    // If the site is hosted without it (or it fails), fall back to Unavatar.
+    function viaProxy() {
+      var pctl = window.AbortController ? new AbortController() : null;
+      var ptimer = setTimeout(function () { if (pctl) pctl.abort(); }, 4500);
+      fetch(channelProxyUrl(p), pctl ? { signal: pctl.signal } : undefined)
+        .then(function (r) {
+          // Static hosts answer unknown paths with index.html, not JSON.
+          return r.ok ? r.json() : Promise.reject();
+        })
+        .then(function (j) {
+          clearTimeout(ptimer);
+          var url = j && j.url;
+          if (!url || !/^https:\/\/yt[34]\.(?:googleusercontent\.com|ggpht\.com)\//.test(url)) {
+            return Promise.reject();
+          }
+          settle({ url: url, title: (j && j.title) || "", provider: "direct" });
+        })
+        .catch(function () {
+          clearTimeout(ptimer);
+          if (!settled) viaUnavatar();
+        });
+    }
+
+    function viaApi() {
+      fetch(channelApiUrl(p), opts)
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function (j) {
+          var snippet = j && j.items && j.items[0] && j.items[0].snippet;
+          var thumbs = (snippet && snippet.thumbnails) || {};
+          var thumb = thumbs.medium || thumbs.high || thumbs.default;
+          if (!snippet || !thumb || !thumb.url) return Promise.reject();
+          settle({ url: thumb.url, title: snippet.title || "", provider: "youtube" });
+        })
+        .catch(function () { if (!settled) viaProxy(); });
+    }
+
+    if (YT_API_KEY) viaApi(); else viaProxy();
+  }
+
+  // Unavatar's free tier asks for visible attribution, so show the credit only
+  // when Unavatar actually supplied the logo.
+  function setAvatarCredit(show) {
+    var els = document.querySelectorAll("[data-avatar-credit]");
+    for (var i = 0; i < els.length; i++) els[i].hidden = !show;
+  }
+
+  // Best-effort title/author/thumbnail from YouTube oEmbed. oEmbed also accepts
+  // playlist URLs and returns the first video's artwork. Silently degrades if
+  // blocked or offline.
   var metaCache = {};
   function fetchMeta(p, cb) {
-    if (p.type !== "v" && p.type !== "s") return cb(null);
-    var key = p.id;
+    if (p.type !== "v" && p.type !== "s" && p.type !== "p") return cb(null);
+    var key = p.type + ":" + p.id;
     if (metaCache[key] !== undefined) return cb(metaCache[key]);
     var ctl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 4500);
-    var target = "https://www.youtube.com/watch?v=" + encodeURIComponent(p.id);
+    var target = p.type === "p"
+      ? "https://www.youtube.com/playlist?list=" + encodeURIComponent(p.id)
+      : "https://www.youtube.com/watch?v=" + encodeURIComponent(p.id);
     fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(target), ctl ? { signal: ctl.signal } : undefined)
       .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-      .then(function (j) { clearTimeout(timer); metaCache[key] = { title: j.title, author: j.author_name }; cb(metaCache[key]); })
+      .then(function (j) {
+        clearTimeout(timer);
+        metaCache[key] = { title: j.title, author: j.author_name, thumb: j.thumbnail_url || "" };
+        cb(metaCache[key]);
+      })
       .catch(function () { clearTimeout(timer); metaCache[key] = null; cb(null); });
   }
 
@@ -263,8 +435,40 @@
       fetchMeta(p, function (m) {
         if (m && m.title) { metaEl.textContent = m.title + (m.author ? " · " + m.author : ""); metaEl.title = metaEl.textContent; }
       });
-    } else if (p.type === "h") {
-      metaEl.textContent = "@" + p.id;
+    } else if (p.type === "h" || p.type === "i") {
+      metaEl.textContent = p.type === "h" ? "@" + p.id : p.id;
+      mediaEl.classList.add("is-avatar");
+      fetchChannel(p, function (m) {
+        if (!m) return;
+        if (m.title) {
+          metaEl.textContent = m.title + (p.type === "h" ? " · @" + p.id : "");
+          metaEl.title = metaEl.textContent;
+        }
+        var avatar = new Image();
+        avatar.alt = "";
+        avatar.onload = function () {
+          mediaEl.insertBefore(avatar, badgeEl);
+          iconEl.style.display = "none";
+        };
+        avatar.src = m.url;
+      });
+    } else if (p.type === "p") {
+      metaEl.textContent = "Playlist · " + p.id;
+      fetchMeta(p, function (m) {
+        if (!m) return;
+        if (m.title) {
+          metaEl.textContent = m.title + (m.author ? " · " + m.author : "");
+          metaEl.title = metaEl.textContent;
+        }
+        if (!m.thumb) return;
+        var thumb = new Image();
+        thumb.alt = "";
+        thumb.onload = function () {
+          mediaEl.insertBefore(thumb, badgeEl);
+          iconEl.style.cssText = "position:absolute;opacity:.9";
+        };
+        thumb.src = m.thumb;
+      });
     }
 
     // --- Platform detection ---
@@ -435,14 +639,50 @@
     }
 
     function resetResult() {
-      current = null; currentLink = "";
+      current = null; currentLink = ""; metaToken++;
       resultView.hidden = true; detect.hidden = true; opts.hidden = true; qrPanel.hidden = true;
       qrBtn.setAttribute("aria-expanded", "false");
     }
 
+    function applyChannelTitle(p, title, token) {
+      if (token !== metaToken || !title) return;
+      pvTitle.textContent = title;
+      pvSub.textContent = p.type === "h" ? "@" + p.id + " · Channel" : "Channel · " + p.id;
+    }
+
+    function addPreviewAvatar(url, token) {
+      if (!url) return;
+      var img = new Image();
+      img.alt = "";
+      img.onload = function () {
+        if (token !== metaToken) return;
+        pvThumb.appendChild(img);
+        pvThumb.classList.add("has-img");
+      };
+      img.src = url;
+    }
+
+    function loadPreviewAvatar(p, token) {
+      var hit = cachedAvatar(p);
+      if (hit) {
+        applyChannelTitle(p, hit.title, token);
+        addPreviewAvatar(hit.url, token);
+        return;
+      }
+      // Let typing settle before spending a lookup on a partial handle.
+      setTimeout(function () {
+        if (token !== metaToken) return;
+        fetchChannel(p, function (m) {
+          if (token !== metaToken || !m) return;
+          applyChannelTitle(p, m.title, token);
+          addPreviewAvatar(m.url, token);
+        });
+      }, 700);
+    }
+
     function renderPreview(p) {
       var token = ++metaToken;
-      pvThumb.classList.remove("has-img");
+      pvThumb.classList.remove("has-img", "is-avatar");
       var old = pvThumb.querySelector("img"); if (old) old.remove();
       pvTitle.textContent = ""; pvSub.textContent = "";
 
@@ -458,10 +698,40 @@
           if (m && m.title) { pvTitle.textContent = m.title; pvSub.textContent = (m.author ? m.author + " · " : "") + TYPE_LABEL[p.type] + (p.t ? " · starts at " + fmtTime(p.t) : ""); }
           else { pvTitle.textContent = TYPE_LABEL[p.type] + " ready"; pvSub.textContent = p.id + (p.t ? " · starts at " + fmtTime(p.t) : ""); }
         });
+      } else if (p.type === "h" || p.type === "i") {
+        pvThumb.classList.add("is-avatar");
+        pvTitle.classList.remove("skeleton");
+        pvTitle.textContent = p.type === "h" ? "@" + p.id : "Channel";
+        pvSub.textContent = p.type === "h" ? "Channel" : p.id;
+        loadPreviewAvatar(p, token);
+      } else if (p.type === "p") {
+        pvTitle.textContent = "Loading preview…"; pvTitle.classList.add("skeleton");
+        pvSub.textContent = TYPE_LABEL[p.type] + " · " + p.id;
+        fetchMeta(p, function (m) {
+          if (token !== metaToken) return;
+          pvTitle.classList.remove("skeleton");
+          if (m && m.title) {
+            pvTitle.textContent = m.title;
+            pvSub.textContent = (m.author ? m.author + " · " : "") + TYPE_LABEL[p.type];
+          } else {
+            pvTitle.textContent = TYPE_LABEL[p.type] + " ready";
+            pvSub.textContent = p.id;
+          }
+          if (m && m.thumb) {
+            var img = new Image();
+            img.alt = "";
+            img.onload = function () {
+              if (token !== metaToken) return;
+              pvThumb.appendChild(img);
+              pvThumb.classList.add("has-img");
+            };
+            img.src = m.thumb;
+          }
+        });
       } else {
         pvTitle.classList.remove("skeleton");
-        pvTitle.textContent = p.type === "h" ? "@" + p.id : TYPE_LABEL[p.type];
-        pvSub.textContent = p.type === "h" ? "Channel" : p.id;
+        pvTitle.textContent = TYPE_LABEL[p.type];
+        pvSub.textContent = p.id;
       }
     }
 

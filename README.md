@@ -39,14 +39,14 @@ The project is intentionally transparent about this boundary. We do not advertis
 
 ## Features
 
-- **Live generator.** Paste a link and the Hunter Link appears as you type, with a thumbnail and title preview.
+- **Live generator.** Paste a link and the Hunter Link appears as you type, with a thumbnail, channel logo and title preview.
 - **Timestamps.** Keeps `?t=` from the original URL, and you can edit the start time.
 - **Share and QR.** Copy, share, test, or scan a QR code to try it on your phone.
 - **Recent links.** The last 6 links are kept in your browser only.
 - **Smart redirect page.** Platform-aware (Android intents, iOS URL scheme), with no Back-button loops and an "Open again" state when you return from the app.
-- **Private by design.** No backend, no accounts, no analytics. Links are generated in your browser.
+- **Private by design.** No accounts, no analytics and no link storage. Links are generated in your browser; the only server-side piece is an optional channel-logo resolver.
 - **Light and dark themes.** Centralised design tokens, system-preference detection, and a persistent manual toggle.
-- **Zero dependencies.** Plain HTML, CSS and JS (the QR encoder is bundled locally) plus `vercel.json`.
+- **Zero dependencies.** Plain HTML, CSS and JS (the QR encoder is bundled locally), plus `vercel.json` and one small serverless function for channel logos.
 
 ## Link formats
 
@@ -65,24 +65,50 @@ The generator accepts full URLs, `youtu.be` links, `/live/`, `/embed/`, `m.` and
 
 ### Deploy
 
-The project is a static site, so it deploys anywhere. On [Vercel](https://vercel.com) it works out of the box:
+The front end is static, so it deploys anywhere. On [Vercel](https://vercel.com) it works out of the box, including the `api/channel.js` function that resolves channel logos without an API key:
 
 ```bash
 npm i -g vercel
 vercel --prod
 ```
 
-`vercel.json` rewrites every path to `index.html`, so `/yt/…` links resolve to the redirect page. It also adds basic security headers and marks redirect paths `noindex`.
+`vercel.json` rewrites every non-API path to `index.html`, so `/yt/…` links resolve to the redirect page while `/api/…` continues to reach the function. It also adds basic security headers and marks redirect paths `noindex`.
 
-> Hosting somewhere else? Make sure unknown paths are rewritten to `index.html` (a "single-page app" fallback), or the `/yt/…` routes will 404.
+> Hosting somewhere else? Make sure unknown paths are rewritten to `index.html` (a "single-page app" fallback), or the `/yt/…` routes will 404. Channel logos still work through the Unavatar fallback, but the keyless server-side resolver needs a Node host such as Vercel.
 
 ### Run locally
 
 ```bash
-npx vercel dev      # keeps the rewrites, so /yt/<id> works
+node dev-server.mjs  # zero-dependency: static files, /api/channel and /yt/… routes
 # or
-npx serve .         # static preview of the landing page
+npx vercel dev       # full Vercel emulation (rewrites, headers, functions)
 ```
+
+> On Windows, `vercel dev` can fail with `EPERM … symlink` while filling its builder cache, because directory symlinks require Windows Developer Mode (Settings → System → For developers) or an elevated terminal. `node dev-server.mjs` avoids the CLI and its cache entirely.
+
+## Channel logos
+
+YouTube's oEmbed endpoint does not support channel URLs, so Hunter Linker resolves channel avatars separately, in this order:
+
+1. **Official YouTube Data API v3** when a key is configured. This uses the `channels.list` endpoint (`id` for `/channel/…` links, `forHandle` for `@handle` links).
+2. **`/api/channel`** otherwise. This small serverless function fetches the public channel page and reads its `og:image` / `og:title` metadata, so no API key, quota or third-party lookup is involved. Vercel caches the response at the edge for a day.
+3. **Unavatar** as the last resort, or when the function is unavailable (for example on a purely static host). The free tier allows 25 lookups per day per IP and requires visible attribution, which is included in the footer.
+
+The logo itself is an image from `yt3.googleusercontent.com`, which browsers can load directly. Resolved avatars are cached in `localStorage` for seven days, so repeat previews do not repeat the lookup. If every source fails or is rate-limited, the preview keeps the generic YouTube icon. Attribution stays hidden unless Unavatar actually supplies the logo.
+
+`api/channel.js` accepts `?handle=name` or `?id=UC…`, validates both strictly, and only runs a fixed `youtube.com` request, so it cannot be used as an open proxy. If YouTube serves a consent or bot-check page instead of the channel, the function reports a failure and the browser falls back to Unavatar.
+
+To use the official API:
+
+1. Enable **YouTube Data API v3** in a Google Cloud project and create an API key.
+2. Restrict the key to HTTP referrers for your production domain.
+3. Add the key to the `hunterlinker-youtube-api-key` meta tag in `index.html`:
+
+```html
+<meta name="hunterlinker-youtube-api-key" content="YOUR_KEY">
+```
+
+Alternatively, set `window.HUNTERLINKER_YT_API_KEY = "YOUR_KEY"` before `main.js` loads. When the official API or the built-in resolver supplies a logo, the Unavatar attribution line is hidden automatically; if Unavatar is used instead, the credit stays visible.
 
 ## Project structure
 
@@ -91,6 +117,8 @@ npx serve .         # static preview of the landing page
 ├── index.html      # landing page and redirect/loading view
 ├── css/
 │   └── styles.css  # design tokens, components and responsive layout
+├── api/
+│   └── channel.js  # keyless channel-logo resolver (Vercel Function)
 ├── js/
 │   ├── theme.js    # route flag + theme choice before first paint
 │   ├── qrcode.js   # bundled QR encoder
@@ -128,7 +156,7 @@ Platform icons render in the interface's current text colour, so the page stays 
 
 ## Notes
 
-- Thumbnails and titles load directly from YouTube (`i.ytimg.com` and the oEmbed endpoint). If they're blocked, the preview simply doesn't show.
+- Video and playlist thumbnails and titles load directly from YouTube (`i.ytimg.com` and the oEmbed endpoint, which also accepts playlist URLs). Channel logos are resolved by this site's own `/api/channel` function, through the YouTube Data API when configured, or via Unavatar as a fallback. If those requests are blocked or rate-limited, the preview falls back to the generic icon.
 - App hand-off behaves a little differently between OS versions and in-app browsers. Test on a real device before sharing links widely.
 - Hunter Linker is not affiliated with YouTube, Google, Instagram, TikTok, or Meta.
 
